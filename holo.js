@@ -20,13 +20,10 @@
   '#ekholo .skip:focus{outline:2px solid #ff8aa0}'+
   '#ekholo .scene{position:relative;width:min(70vw,300px);height:min(70vw,300px);margin-top:-6vh;-webkit-perspective:700px;perspective:700px}'+
   '#ekholo .rig{position:absolute;left:0;top:0;width:100%;height:100%;-webkit-transform-style:preserve-3d;transform-style:preserve-3d;will-change:transform}'+
-  '#ekholo .lay{position:absolute;left:0;top:0;width:100%;height:100%;border-radius:50%;background-size:cover;background-position:center;-webkit-mask-image:radial-gradient(circle at 50% 50%,#000 58%,transparent 72%);mask-image:radial-gradient(circle at 50% 50%,#000 58%,transparent 72%)}'+
-  '#ekholo .l0{-webkit-transform:translateZ(-30px) scale(1.08);transform:translateZ(-30px) scale(1.08);filter:blur(9px) hue-rotate(150deg) saturate(2) brightness(1.3);opacity:.7}'+
-  '#ekholo .l1{filter:hue-rotate(-12deg) saturate(.9) brightness(1.08) contrast(1.05)}'+
-  '#ekholo .l2{-webkit-transform:translateZ(34px) scale(1.04);transform:translateZ(34px) scale(1.04);-webkit-mask-image:radial-gradient(circle at 50% 48%,#000 30%,transparent 46%);mask-image:radial-gradient(circle at 50% 48%,#000 30%,transparent 46%)}'+
-  '#ekholo .ghr,#ekholo .ghc{mix-blend-mode:screen;opacity:.45}'+
-  '#ekholo .ghr{-webkit-transform:translateZ(8px) translateX(-4px);transform:translateZ(8px) translateX(-4px);filter:grayscale(1) sepia(1) hue-rotate(300deg) saturate(6)}'+
-  '#ekholo .ghc{-webkit-transform:translateZ(8px) translateX(4px);transform:translateZ(8px) translateX(4px);filter:grayscale(1) sepia(1) hue-rotate(150deg) saturate(6)}'+
+  '#ekholo .pan{position:absolute;left:0;top:0;width:100%;height:100%;border-radius:50%;overflow:hidden;isolation:isolate;background:radial-gradient(circle at 50% 45%,#e9fdff 0,#bff3ff 55%,#7fe0f5 100%);-webkit-mask-image:radial-gradient(circle at 50% 50%,#000 62%,transparent 71%);mask-image:radial-gradient(circle at 50% 50%,#000 62%,transparent 71%)}'+
+  '#ekholo .pan video{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;mix-blend-mode:multiply;filter:saturate(1.15) contrast(1.05)}'+
+  '#ekholo .pan:after{content:"";position:absolute;left:0;top:0;width:100%;height:100%;background:linear-gradient(to bottom,rgba(60,200,255,.18),rgba(60,200,255,0) 40%,rgba(60,200,255,.22));mix-blend-mode:multiply}'+
+  '#ekholo .halo{position:absolute;left:-8%;top:-8%;width:116%;height:116%;border-radius:50%;-webkit-transform:translateZ(-30px);transform:translateZ(-30px);background:radial-gradient(circle,rgba(120,240,255,.55),rgba(120,240,255,0) 68%);filter:blur(8px)}'+
   '#ekholo .scan{position:absolute;left:-6%;top:-6%;width:112%;height:112%;border-radius:50%;background:repeating-linear-gradient(to bottom,rgba(120,240,255,.0) 0,rgba(120,240,255,.0) 2px,rgba(120,240,255,.22) 3px,rgba(120,240,255,.0) 4px);-webkit-transform:translateZ(46px);transform:translateZ(46px);pointer-events:none;animation:ekhs 1.2s linear infinite}'+
   '@keyframes ekhs{to{background-position:0 8px}}'+
   '#ekholo .beam{position:absolute;left:-8%;width:116%;height:6px;background:linear-gradient(90deg,transparent,#8ff0ff,transparent);box-shadow:0 0 18px 6px rgba(120,240,255,.7);-webkit-transform:translateZ(50px);transform:translateZ(50px);animation:ekhb 2.4s ease-in-out 1}'+
@@ -47,20 +44,17 @@
   '@media (prefers-reduced-motion:reduce){#ekholo .grid,#ekholo .scan,#ekholo .base{animation:none}#ekholo .rig.boot{animation:none}#ekholo .beam{display:none}}';
   document.head.appendChild(css);
   var d=document.createElement('div'); d.id='ekholo'; d.setAttribute('role','dialog'); d.setAttribute('aria-label',en?'Elaf welcome':'ترحيب إيلاف');
-  var img="url('"+base+"elaf-avatar.jpg')";
   d.innerHTML='<canvas class="stars"></canvas><div class="grid"></div>'+
    '<button class="skip" type="button">'+(en?'Skip':'تخطّي')+'</button>'+
    '<div class="scene"><div class="cone"></div><div class="rig boot" id="ekhrig">'+
-   '<div class="lay l0" style="background-image:'+img+'"></div>'+
-   '<div class="lay l1" style="background-image:'+img+'"></div>'+
-   '<div class="lay ghr" style="background-image:'+img+'"></div><div class="lay ghc" style="background-image:'+img+'"></div>'+
-   '<div class="lay l2" style="background-image:'+img+'"></div>'+
+   '<div class="halo"></div><div class="pan"><video muted loop playsinline webkit-playsinline preload="auto" autoplay poster="'+base+'elaf-avatar.jpg"><source src="'+base+'elaf-holo.mp4" type="video/mp4"></video></div>'+
    '<div class="scan"></div><div class="beam"></div></div><div class="base"></div></div>'+
    '<div class="txt"><div class="t1"></div><div class="t2"></div><button class="go" type="button">'+(en?'Enter the island':'ادخل الجزيرة')+'</button></div>'+
    '<button class="snd" type="button">'+(en?'Tap to hear Elaf':'اضغط عشان تسمع إيلاف')+'</button>';
   document.body.appendChild(d);
   var prevOv=document.documentElement.style.overflow; document.documentElement.style.overflow='hidden';
   var rig=d.querySelector('#ekhrig'), t1=d.querySelector('.t1'), t2=d.querySelector('.t2'), go=d.querySelector('.go'), snd=d.querySelector('.snd'), skip=d.querySelector('.skip');
+  var vid=d.querySelector('video'); try{ vid.muted=true; var vp=vid.play(); if(vp&&vp.catch) vp.catch(function(){}); }catch(e){}
   var closed=false, raf=0, tx=0, ty=0, cx=0, cy=0, level=0, t0=Date.now(), audio=null, an=null, buf=null;
   function close(){ if(closed) return; closed=true; try{sessionStorage.setItem('ek-holo','1');}catch(e){}
     try{ if(audio) audio.pause(); }catch(e){}
